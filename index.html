@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 급식 🍽️</title>
+    <!-- Tailwind CSS를 불러와 빠르고 깔끔한 디자인을 적용합니다. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f0fdfa; /* 아주 연한 파란/청록빛 배경 */
+        }
+        /* 날짜 입력칸(Date picker) 디자인 다듬기 */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-blue-50 flex items-center justify-center min-h-screen p-4">
+
+    <!-- 모바일에 최적화된 앱 컨테이너 -->
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden border border-blue-100">
+        
+        <!-- 상단 헤더 (파란색 톤) -->
+        <div class="bg-blue-600 text-white text-center py-6 px-4">
+            <h1 class="text-2xl font-bold mb-1">우리학교 급식조회 🍽️</h1>
+            <p class="text-blue-100 text-sm">맛있고 건강한 점심시간을 위해!</p>
+        </div>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <div class="p-6">
+            <!-- 날짜 선택기 -->
+            <div class="mb-6">
+                <label for="datePicker" class="block text-sm font-medium text-gray-700 mb-2">날짜를 선택하세요</label>
+                <input type="date" id="datePicker" 
+                    class="w-full px-4 py-3 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700 font-medium transition-shadow shadow-sm">
+            </div>
+
+            <!-- 급식 메뉴 표시 영역 -->
+            <div id="menuContainer" class="bg-blue-50 rounded-xl p-5 border border-blue-100 min-h-[200px]">
+                <!-- 자바스크립트를 통해 이곳에 메뉴가 들어갑니다 -->
+            </div>
+
+            <!-- 알레르기 아이콘 안내 (범례) -->
+            <div class="mt-6 pt-4 border-t border-gray-100">
+                <h3 class="text-xs font-bold text-gray-400 mb-2">알레르기 정보 안내</h3>
+                <div class="flex flex-wrap gap-2 text-xs text-gray-600">
+                    <span class="bg-gray-50 px-2 py-1 rounded">🥛 우유</span>
+                    <span class="bg-gray-50 px-2 py-1 rounded">🥚 난류</span>
+                    <span class="bg-gray-50 px-2 py-1 rounded">🌾 밀</span>
+                    <span class="bg-gray-50 px-2 py-1 rounded">🫘 대두</span>
+                    <span class="bg-gray-50 px-2 py-1 rounded">🐖 돼지고기</span>
+                    <span class="bg-gray-50 px-2 py-1 rounded">🐂 쇠고기</span>
+                    <span class="bg-gray-50 px-2 py-1 rounded">🐔 닭고기</span>
+                    <span class="bg-gray-50 px-2 py-1 rounded">🦐 갑각류</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 샘플 데이터 (5일치 급식 메뉴 및 알레르기 정보)
+        const mockData = {
+            "2026-07-13": {
+                calorie: "850 kcal",
+                items: [
+                    { name: "혼합잡곡밥", allergies: [] },
+                    { name: "건새우아욱국", allergies: ["🦐"] },
+                    { name: "수제돈까스 & 소스", allergies: ["🐖", "🌾", "🥚"] },
+                    { name: "배추김치", allergies: [] },
+                    { name: "요구르트", allergies: ["🥛"] }
+                ]
+            },
+            "2026-07-14": {
+                calorie: "780 kcal",
+                items: [
+                    { name: "기장밥", allergies: [] },
+                    { name: "쇠고기미역국", allergies: ["🐂"] },
+                    { name: "오징어볶음", allergies: [] },
+                    { name: "백김치", allergies: [] },
+                    { name: "수박", allergies: [] }
+                ]
+            },
+            "2026-07-15": {
+                calorie: "910 kcal",
+                items: [
+                    { name: "카레라이스", allergies: ["🌾", "🫘"] },
+                    { name: "맑은콩나물국", allergies: [] },
+                    { name: "치킨너겟", allergies: ["🐔", "🌾"] },
+                    { name: "깍두기", allergies: [] },
+                    { name: "초코우유", allergies: ["🥛"] }
+                ]
+            },
+            "2026-07-16": {
+                calorie: "820 kcal",
+                items: [
+                    { name: "보리밥", allergies: [] },
+                    { name: "돼지고기김치찌개", allergies: ["🐖"] },
+                    { name: "고등어오븐구이", allergies: [] },
+                    { name: "시금치나물", allergies: [] },
+                    { name: "포도", allergies: [] }
+                ]
+            },
+            "2026-07-17": {
+                calorie: "950 kcal",
+                items: [
+                    { name: "마라탕", allergies: ["🐂", "🫘", "🌾"] },
+                    { name: "꿔바로우", allergies: ["🐖", "🌾"] },
+                    { name: "단무지무침", allergies: [] },
+                    { name: "파인애플", allergies: [] }
+                ]
+            }
+        };
+
+        // 2. DOM 요소 가져오기
+        const datePicker = document.getElementById('datePicker');
+        const menuContainer = document.getElementById('menuContainer');
+
+        // 3. 화면에 메뉴를 그려주는 함수
+        function renderMenu(date) {
+            const dayData = mockData[date];
+
+            // 데이터가 없을 경우 처리
+            if (!dayData) {
+                menuContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-gray-400 py-10">
+                        <svg class="w-12 h-12 mb-3 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="font-medium">선택하신 날짜의 급식 정보가 없습니다.</p>
+                        <p class="text-xs mt-1">※ 2026년 7월 13일 ~ 17일을 선택해보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 데이터가 있을 경우 HTML 생성
+            let menuHTML = `
+                <div class="flex justify-between items-center mb-4 border-b border-blue-100 pb-2">
+                    <h2 class="font-bold text-blue-800 text-lg">점심 메뉴</h2>
+                    <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded-full">${dayData.calorie}</span>
+                </div>
+                <ul class="space-y-3">
+            `;
+
+            dayData.items.forEach(item => {
+                // 알레르기 아이콘이 있으면 결합해서 보여주기
+                const allergyHTML = item.allergies.length > 0 
+                    ? `<span class="ml-2 text-sm">${item.allergies.join(' ')}</span>` 
+                    : '';
+
+                menuHTML += `
+                    <li class="flex items-center text-gray-700 font-medium bg-white px-3 py-2 rounded-lg shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-blue-400 mr-3"></span>
+                        <span class="flex-1">${item.name}</span>
+                        ${allergyHTML}
+                    </li>
+                `;
+            });
+
+            menuHTML += `</ul>`;
+            menuContainer.innerHTML = menuHTML;
+        }
+
+        // 4. 이벤트 리스너 설정
+        datePicker.addEventListener('change', (e) => {
+            renderMenu(e.target.value);
+        });
+
+        // 5. 초기화: 웹페이지 접속 시 기본 날짜 설정 및 렌더링
+        // 임시 데이터가 있는 2026-07-13을 기본값으로 세팅합니다.
+        const defaultDate = "2026-07-13";
+        datePicker.value = defaultDate;
+        renderMenu(defaultDate);
+
+    </script>
+</body>
+</html>
